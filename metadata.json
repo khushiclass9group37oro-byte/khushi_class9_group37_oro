@@ -1,0 +1,6 @@
+{
+  "name": "MoneyWise – Personal Finance and Tax Basics for Youth",
+  "description": "An interactive educational platform helping Indian students and young adults master budgeting, saving, banking, investing, and income tax basics with practical tools and quizzes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
