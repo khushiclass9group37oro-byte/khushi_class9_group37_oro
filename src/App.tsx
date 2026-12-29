@@ -3,182 +3,93 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useMemo, useState } from 'react';
-import { CalculatorId, PageId } from './types';
-import { useMoneyWiseStore } from './hooks/useMoneyWiseStore';
-import { LEARNING_MODULES } from './data/learningData';
-import { Navbar } from './components/Navbar';
-import { Footer } from './components/Footer';
-import { AuthModal } from './components/AuthModal';
-import { LegalModal } from './components/LegalModal';
-import { HomePage } from './pages/HomePage';
-import { LearnPage } from './pages/LearnPage';
-import { BudgetPage } from './pages/BudgetPage';
-import { SavingsPage } from './pages/SavingsPage';
-import { InvestmentsPage } from './pages/InvestmentsPage';
-import { TaxBasicsPage } from './pages/TaxBasicsPage';
-import { ToolsPage } from './pages/ToolsPage';
-import { QuizzesPage } from './pages/QuizzesPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { AboutPage } from './pages/AboutPage';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LearnSubTab, NavTab } from './types';
+import { useExhibitionStore } from './hooks/useExhibitionStore';
+import { TopNav } from './components/TopNav';
+import { ExhibitionFooter } from './components/ExhibitionFooter';
+import { SmartHomePage } from './pages/SmartHomePage';
+import { LearnHubPage } from './pages/LearnHubPage';
+import { BudgetGamePage } from './pages/BudgetGamePage';
+import { SimpleSavingsPage } from './pages/SimpleSavingsPage';
+import { SimpleTaxPage } from './pages/SimpleTaxPage';
+import { SimpleQuizPage } from './pages/SimpleQuizPage';
 
 export default function App() {
-  const store = useMoneyWiseStore();
-  const [currentPage, setCurrentPage] = useState<PageId>('home');
-  const [selectedModuleId, setSelectedModuleId] = useState<string | undefined>(undefined);
-  const [selectedToolId, setSelectedToolId] = useState<CalculatorId | undefined>(undefined);
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup' | null>(null);
-  const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
+  const store = useExhibitionStore();
+  const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [learnSubTab, setLearnSubTab] = useState<LearnSubTab>('boxes');
 
-  const totalLessonsCount = useMemo(
-    () => LEARNING_MODULES.reduce((sum, m) => sum + m.lessons.length, 0),
-    []
-  );
-
-  const handleOpenModule = (moduleId: string) => {
-    setSelectedModuleId(moduleId);
-    setCurrentPage('learn');
-  };
-
-  const handleOpenTool = (toolId: CalculatorId) => {
-    setSelectedToolId(toolId);
-    setCurrentPage('tools');
+  const handleOpenLearn = (sub: LearnSubTab) => {
+    setLearnSubTab(sub);
+    setActiveTab('learn');
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#1E293B]">
-      <Navbar
-        currentPage={currentPage}
-        onNavigate={setCurrentPage}
-        profile={store.profile}
-        onOpenAuth={(mode) => setAuthModalMode(mode)}
-        onSignOut={store.signOut}
-      />
+    <div className="min-h-screen flex flex-col bg-[#FFFDF7] text-[#1E293B]">
+      <TopNav activeTab={activeTab} onSelect={setActiveTab} />
 
       <main className="flex-1">
-        {currentPage === 'home' && (
-          <HomePage
-            onNavigate={setCurrentPage}
-            onOpenModule={handleOpenModule}
-            onOpenTool={handleOpenTool}
-            completedLessonsCount={store.completedLessons.length}
-            totalLessonsCount={totalLessonsCount}
-          />
-        )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${activeTab}-${activeTab === 'learn' ? learnSubTab : 'view'}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+          >
+            {activeTab === 'home' && (
+              <SmartHomePage
+                onNavigate={setActiveTab}
+                onOpenLearnSection={handleOpenLearn}
+                progress={store.progress}
+                overallPercent={store.overallPercent}
+                earnedBadges={store.earnedBadges}
+                onResetProgress={store.resetProgress}
+              />
+            )}
 
-        {currentPage === 'learn' && (
-          <LearnPage
-            key={selectedModuleId || 'default-learn'}
-            completedLessons={store.completedLessons}
-            onToggleLesson={store.toggleLessonComplete}
-            initialModuleId={selectedModuleId}
-            onGoToBudget={() => {
-              setCurrentPage('budget');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        )}
+            {activeTab === 'learn' && (
+              <LearnHubPage
+                initialSubTab={learnSubTab}
+                completedLessons={store.progress.completedLessons}
+                scenariosCompleted={store.progress.scenariosCompleted}
+                onMarkLessonDone={store.markLessonDone}
+                onSaveSorterScore={store.saveSorterScore}
+                onMarkScenarioDone={store.markScenarioDone}
+              />
+            )}
 
-        {currentPage === 'budget' && (
-          <BudgetPage
-            monthlyIncome={store.monthlyIncome}
-            expenses={store.expenses}
-            onSetIncome={store.setMonthlyIncome}
-            onAddExpense={store.addExpense}
-            onUpdateExpense={store.updateExpense}
-            onDeleteExpense={store.deleteExpense}
-            onApplyPreset={store.applyBudgetPreset}
-          />
-        )}
+            {activeTab === 'budget' && (
+              <BudgetGamePage
+                initialAllocation={store.progress.lastBudget}
+                onSaveBudget={store.saveBudgetResult}
+              />
+            )}
 
-        {currentPage === 'savings' && (
-          <SavingsPage
-            goals={store.goals}
-            onAddGoal={store.addGoal}
-            onUpdateGoal={store.updateGoal}
-            onDeleteGoal={store.deleteGoal}
-          />
-        )}
+            {activeTab === 'savings' && (
+              <SimpleSavingsPage
+                goal={store.progress.savingsGoal}
+                onSaveGoal={store.saveSavingsGoal}
+              />
+            )}
 
-        {currentPage === 'investments' && <InvestmentsPage />}
+            {activeTab === 'tax' && (
+              <SimpleTaxPage onTaxExplored={store.markTaxExplored} />
+            )}
 
-        {currentPage === 'tax' && (
-          <TaxBasicsPage
-            onOpenTaxEstimator={() => {
-              setSelectedToolId('tax');
-              setCurrentPage('tools');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        )}
-
-        {currentPage === 'tools' && (
-          <ToolsPage
-            key={selectedToolId || 'default-tool'}
-            initialTool={selectedToolId}
-            onNavigate={(p) => {
-              setCurrentPage(p);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        )}
-
-        {currentPage === 'quizzes' && (
-          <QuizzesPage
-            quizScores={store.quizScores}
-            earnedBadges={store.earnedBadges}
-            challengeProgress={store.challengeProgress}
-            onRecordQuizScore={store.recordQuizScore}
-            onToggleChallengeTask={store.toggleChallengeTask}
-          />
-        )}
-
-        {currentPage === 'dashboard' && (
-          <DashboardPage
-            profile={store.profile}
-            completedLessons={store.completedLessons}
-            quizScores={store.quizScores}
-            monthlyIncome={store.monthlyIncome}
-            expenses={store.expenses}
-            goals={store.goals}
-            earnedBadges={store.earnedBadges}
-            challengeProgress={store.challengeProgress}
-            activities={store.activities}
-            onOpenAuth={(mode) => setAuthModalMode(mode)}
-            onNavigate={(p) => {
-              setCurrentPage(p);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onResetAll={store.resetAllProgress}
-          />
-        )}
-
-        {currentPage === 'about' && <AboutPage />}
+            {activeTab === 'quiz' && (
+              <SimpleQuizPage
+                bestScore={store.progress.quizBestScore}
+                onSaveScore={store.saveQuizScore}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      <Footer
-        onNavigate={setCurrentPage}
-        onOpenLegal={(type) => setLegalModalType(type)}
-      />
-
-      {authModalMode && (
-        <AuthModal
-          mode={authModalMode}
-          onClose={() => setAuthModalMode(null)}
-          onSubmit={(name, email, role) => {
-            store.signIn(name, email, role);
-            setCurrentPage('dashboard');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-      )}
-
-      {legalModalType && (
-        <LegalModal
-          type={legalModalType}
-          onClose={() => setLegalModalType(null)}
-        />
-      )}
+      <ExhibitionFooter onSelect={setActiveTab} />
     </div>
   );
 }

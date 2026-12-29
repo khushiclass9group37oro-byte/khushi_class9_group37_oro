@@ -1,13 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #142b4a;
-  --color-navy-dark: #0e1f36;
-  --color-navy-light: #1f3d66;
-  --color-emerald-brand: #10b981;
-  --color-sky-accent: #38bdf8;
-  --color-canvas: #f8fafc;
+  --color-box-needs: #facc15;
+  --color-box-needs-soft: #fef9c3;
+  --color-box-needs-ink: #713f12;
+
+  --color-box-wants: #f472b6;
+  --color-box-wants-soft: #fce7f3;
+  --color-box-wants-ink: #831843;
+
+  --color-box-savings: #34d399;
+  --color-box-savings-soft: #dcfce7;
+  --color-box-savings-ink: #065f46;
+
+  --color-box-tax: #38bdf8;
+  --color-box-tax-soft: #e0f2fe;
+  --color-box-tax-ink: #0c4a6e;
+
+  --color-cream: #fffdf7;
   --color-ink: #1e293b;
+
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
@@ -17,7 +29,7 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #f8fafc;
+    background-color: #fffdf7;
     color: #1e293b;
   }
 
@@ -37,10 +49,6 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-input[type="range"] {
-  accent-color: #10b981;
 }
 
 @media (prefers-reduced-motion: reduce) {
